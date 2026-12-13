@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Capstone Cloud App</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #faf9f6;
+      --ink: #18181b;
+      --muted: #52525b;
+      --line: #e4e4e7;
+      --accent: #ea580c;
+      --accent-hover: #c2410c;
+      --ok-bg: #dcfce7;
+      --ok-ink: #166534;
+      --warn-bg: #fef3c7;
+      --warn-ink: #92400e;
+      --info-bg: #e0f2fe;
+      --info-ink: #075985;
+      --err-bg: #ffe4e6;
+      --err-ink: #9f1239;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--ink);
+      padding: 28px 18px 56px;
+    }
+
+    .wrap {
+      max-width: 940px;
+      margin: 0 auto;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 13px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 600;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      color: var(--ink);
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #d97706;
+    }
+
+    .status-chip.ok .status-dot { background: #16a34a; }
+    .status-chip.err .status-dot { background: #e11d48; }
+
+    .auth-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(24, 24, 27, 0.05);
+    }
+
+    .auth-aside {
+      background: #18181b;
+      color: #fafafa;
+      padding: 32px 28px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .auth-aside h2 {
+      margin: 12px 0 10px;
+      font-size: 24px;
+      line-height: 1.25;
+      letter-spacing: -0.02em;
+    }
+
+    .auth-aside p {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: #a1a1aa;
+    }
+
+    .kicker {
+      display: inline-block;
+      width: fit-content;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(234, 88, 12, 0.18);
+      color: #fdba74;
+    }
+
+    .aside-foot {
+      font-size: 12px;
+      color: #71717a;
+      border-top: 1px solid #27272a;
+      padding-top: 14px;
+    }
+
+    .auth-form-pane { padding: 30px 28px; }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      padding: 4px;
+      border-radius: 10px;
+      margin-bottom: 22px;
+      width: 100%;
+    }
+
+    .mode-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-radius: 7px;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .mode-btn.active {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 1px 4px rgba(24, 24, 27, 0.08);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 26px;
+      box-shadow: 0 12px 32px rgba(24, 24, 27, 0.05);
+    }
+
+    .field { margin-bottom: 14px; }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { background: var(--accent-hover); }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border-color: var(--line);
+    }
+    .btn-outline:hover { background: var(--surface-soft); }
+
+    .btn-edit {
+      background: var(--surface-soft);
+      color: var(--ink);
+      border-color: var(--line);
+      padding: 7px 12px;
+      font-size: 12.5px;
+    }
+    .btn-edit:hover { border-color: var(--accent); color: var(--accent); }
+
+    .btn-delete {
+      background: transparent;
+      color: var(--muted);
+      border-color: var(--line);
+      padding: 7px 12px;
+      font-size: 12.5px;
+    }
+    .btn-delete:hover {
+      background: var(--err-bg);
+      color: var(--err-ink);
+      border-color: #fecdd3;
+    }
+
+    .w-full { width: 100%; }
+
+    .msg {
+      margin-top: 12px;
+      font-size: 13px;
+      min-height: 18px;
+      color: var(--muted);
+    }
+    .msg.ok { color: var(--ok-ink); font-weight: 500; }
+    .msg.err { color: var(--err-ink); font-weight: 500; }
+
+    .dash-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 20px;
+    }
+    .dash-top h2 { margin: 0; font-size: 20px; letter-spacing: -0.02em; }
+    .dash-top p { margin: 3px 0 0; font-size: 13px; color: var(--muted); }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .metric {
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 14px 16px;
+    }
+    .metric span { display: block; font-size: 12px; color: var(--muted); }
+    .metric strong { display: block; font-size: 22px; margin-top: 4px; }
+
+    .composer {
+      display: grid;
+      grid-template-columns: 1.8fr 1fr 2fr auto auto;
+      gap: 10px;
+      align-items: end;
+    }
+
+    .controls-bar {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr auto;
+      gap: 10px;
+      align-items: end;
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+    }
+
+    .list-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 18px 0 12px;
+    }
+    .list-head h3 { margin: 0; font-size: 15px; }
+
+    .entry {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      margin-top: 10px;
+    }
+
+    .entry-actions {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .entry-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .entry-title { font-weight: 650; font-size: 14.5px; }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+    }
+    .tag.active { background: var(--ok-bg); color: var(--ok-ink); }
+    .tag.pending { background: var(--warn-bg); color: var(--warn-ink); }
+    .tag.completed { background: var(--info-bg); color: var(--info-ink); }
+
+    .entry-note {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .empty {
+      text-align: center;
+      padding: 28px 16px;
+      border: 1px dashed var(--line);
+      border-radius: 12px;
+      color: var(--muted);
+      font-size: 13.5px;
+      margin-top: 10px;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 820px) {
+      .auth-grid { grid-template-columns: 1fr; }
+      .composer { grid-template-columns: 1fr; }
+      .controls-bar { grid-template-columns: 1fr; }
+      .metrics { grid-template-columns: 1fr; }
+      .entry { flex-direction: column; align-items: flex-start; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="header">
+      <div>
+        <h1 class="title">Capstone Cloud App</h1>
+        <p class="subtitle">Express Session &bull; Railway Cloud MySQL</p>
+      </div>
+      <div id="statusChip" class="status-chip">
+        <span class="status-dot"></span>
+        <span id="statusText">Checking connection...</span>
+      </div>
+    </header>
+
+    <section id="authSection" class="auth-grid">
+      <div class="auth-aside">
+        <div>
+          <span class="kicker">Cloud Workspace</span>
+          <h2>Store, search, filter, and update your items in MySQL.</h2>
+          <p>Sign in with your existing account or create a new one to manage your cloud records.</p>
+        </div>
+        <div class="aside-foot">Connected via localhost:5000 &rarr; Railway MySQL</div>
+      </div>
+
+      <div class="auth-form-pane">
+        <div class="mode-switch">
+          <button id="tabLogin" type="button" class="mode-btn active" onclick="switchAuthTab('login')">Login</button>
+          <button id="tabRegister" type="button" class="mode-btn" onclick="switchAuthTab('register')">Register</button>
+        </div>
+
+        <div id="nameGroup" class="field hidden">
+          <label for="regName">Full Name</label>
+          <input id="regName" type="text" placeholder="Your full name" autocomplete="name" />
+        </div>
+
+        <div class="field">
+          <label for="authEmail">Email</label>
+          <input id="authEmail" type="email" placeholder="name@example.com" autocomplete="email" />
+        </div>
+
+        <div class="field">
+          <label for="authPassword">Password</label>
+          <input id="authPassword" type="password" placeholder="Your password (min. 6 chars)" autocomplete="current-password" />
+        </div>
+
+        <button id="authSubmitBtn" type="button" class="btn btn-accent w-full" onclick="submitAuth()">
+          Login
+        </button>
+
+        <div id="authMsg" class="msg"></div>
+      </div>
+    </section>
+
+    <section id="appSection" class="panel hidden">
+      <div class="dash-top">
+        <div>
+          <h2 id="welcomeText">Welcome</h2>
+          <p id="userEmailSub">Cloud session active</p>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="logoutUser()">Sign Out</button>
+      </div>
+
+      <div class="metrics">
+        <div class="metric">
+          <span>Matching Items</span>
+          <strong id="statTotal">0</strong>
+        </div>
+        <div class="metric">
+          <span>Active</span>
+          <strong id="statActive">0</strong>
+        </div>
+        <div class="metric">
+          <span>Pending / Completed</span>
+          <strong id="statOther">0</strong>
+        </div>
+      </div>
+
+      <div class="composer">
+        <div class="field" style="margin-bottom: 0;">
+          <label for="itemTitle">Title</label>
+          <input id="itemTitle" type="text" placeholder="Record or item title" />
+        </div>
+        <div class="field" style="margin-bottom: 0;">
+          <label for="itemStatus">Status</label>
+          <select id="itemStatus">
+            <option value="Active">Active</option>
+            <option value="Pending">Pending</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom: 0;">
+          <label for="itemDesc">Description</label>
+          <input id="itemDesc" type="text" placeholder="Notes, details, or tag" />
+        </div>
+        <button id="saveItemBtn" type="button" class="btn btn-accent" onclick="saveItem()">Add</button>
+        <button id="cancelEditBtn" type="button" class="btn btn-outline hidden" onclick="cancelEdit()">Cancel</button>
+      </div>
+
+      <div id="itemMsg" class="msg"></div>
+
+      <div class="controls-bar">
+        <div class="field" style="margin-bottom: 0;">
+          <label for="searchQuery">Search / Query</label>
+          <input id="searchQuery" type="text" placeholder="Search title or description..." oninput="loadItems()" />
+        </div>
+        <div class="field" style="margin-bottom: 0;">
+          <label for="filterStatus">Filter Status</label>
+          <select id="filterStatus" onchange="loadItems()">
+            <option value="All">All Statuses</option>
+            <option value="Active">Active</option>
+            <option value="Pending">Pending</option>
+            <option value="Completed">Completed</option>
+          </select>
+        </div>
+        <div class="field" style="margin-bottom: 0;">
+          <label for="sortBy">Sort By</label>
+          <select id="sortBy" onchange="loadItems()">
+            <option value="newest">Newest First</option>
+            <option value="oldest">Oldest First</option>
+            <option value="title_asc">Title (A–Z)</option>
+            <option value="title_desc">Title (Z–A)</option>
+            <option value="status_asc">Status (A–Z)</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-outline" onclick="resetFilters()">Reset</button>
+      </div>
+
+      <div class="list-head">
+        <h3>Saved Cloud Items</h3>
+        <button type="button" class="btn btn-outline" style="padding: 6px 12px; font-size: 12.5px;" onclick="loadItems()">
+          Refresh
+        </button>
+      </div>
+      <div id="itemsList"></div>
+    </section>
+  </div>
+
+  <script>
+    let authMode = "login";
+    let editingId = null;
+
+    function switchAuthTab(mode) {
+      authMode = mode;
+      const isRegister = mode === "register";
+      document.getElementById("tabLogin").classList.toggle("active", !isRegister);
+      document.getElementById("tabRegister").classList.toggle("active", isRegister);
+      document.getElementById("nameGroup").classList.toggle("hidden", !isRegister);
+      document.getElementById("authPassword").setAttribute(
+        "autocomplete",
+        isRegister ? "new-password" : "current-password"
+      );
+      document.getElementById("authSubmitBtn").textContent = isRegister ? "Register" : "Login";
+      setFeedback("authMsg", "", "");
+    }
+
+    function setFeedback(id, text, type) {
+      const el = document.getElementById(id);
+      el.textContent = text;
+      el.className = "msg" + (type ? ` ${type}` : "");
+    }
+
+    async function checkHealth() {
+      const chip = document.getElementById("statusChip");
+      const text = document.getElementById("statusText");
+
+      if (window.location.protocol === "file:") {
+        chip.className = "status-chip err";
+        text.textContent = "Use http://localhost:5000";
+        return;
+      }
+
+      try {
+        const res = await fetch("/api/health");
+        const data = await res.json();
+        if (data.ok) {
+          chip.className = "status-chip ok";
+          text.textContent = "Railway MySQL Connected";
+        } else {
+          chip.className = "status-chip err";
+          text.textContent = data.message || "Error";
+        }
+      } catch {
+        chip.className = "status-chip err";
+        text.textContent = "Server offline";
+      }
+
+      await loadMe();
+    }
+
+    async function loadMe() {
+      try {
+        const res = await fetch("/api/me");
+        const data = await res.json();
+        if (data.user) {
+          document.getElementById("authSection").classList.add("hidden");
+          document.getElementById("appSection").classList.remove("hidden");
+          document.getElementById("welcomeText").textContent = `Welcome, ${data.user.full_name}`;
+          document.getElementById("userEmailSub").textContent = `${data.user.email} • Railway Cloud MySQL`;
+          await loadItems();
+        } else {
+          cancelEdit();
+          document.getElementById("authSection").classList.remove("hidden");
+          document.getElementById("appSection").classList.add("hidden");
+        }
+      } catch {
+        document.getElementById("authSection").classList.remove("hidden");
+        document.getElementById("appSection").classList.add("hidden");
+      }
+    }
+
+    async function submitAuth() {
+      const full_name = document.getElementById("regName").value;
+      const email = document.getElementById("authEmail").value;
+      const password = document.getElementById("authPassword").value;
+
+      const endpoint = authMode === "register" ? "/api/register" : "/api/login";
+      const payload = authMode === "register" ? { full_name, email, password } : { email, password };
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        setFeedback("authMsg", data.message, data.ok ? "ok" : "err");
+        if (data.ok) {
+          document.getElementById("authPassword").value = "";
+          await loadMe();
+        }
+      } catch (err) {
+        setFeedback("authMsg", err.message || "Request failed.", "err");
+      }
+    }
+
+    async function logoutUser() {
+      await fetch("/api/logout", { method: "POST" });
+      await loadMe();
+    }
+
+    function getStatusClass(status) {
+      const clean = String(status || "").toLowerCase();
+      if (clean === "pending") return "pending";
+      if (clean === "completed") return "completed";
+      return "active";
+    }
+
+    function updateStats(items) {
+      const total = items.length;
+      const active = items.filter(i => String(i.status).toLowerCase() === "active").length;
+      const other = total - active;
+      document.getElementById("statTotal").textContent = total;
+      document.getElementById("statActive").textContent = active;
+      document.getElementById("statOther").textContent = other;
+    }
+
+    async function loadItems() {
+      const list = document.getElementById("itemsList");
+      const q = encodeURIComponent(document.getElementById("searchQuery").value.trim());
+      const status = encodeURIComponent(document.getElementById("filterStatus").value);
+      const sort = encodeURIComponent(document.getElementById("sortBy").value);
+
+      try {
+        const res = await fetch(`/api/items?q=${q}&status=${status}&sort=${sort}`);
+        const data = await res.json();
+        const items = data.ok && Array.isArray(data.items) ? data.items : [];
+        updateStats(items);
+
+        if (!items.length) {
+          list.innerHTML = `<div class="empty">No matching items found.</div>`;
+          return;
+        }
+
+        list.innerHTML = items.map(item => `
+          <div class="entry">
+            <div>
+              <div class="entry-top">
+                <span class="entry-title">${escapeHtml(item.title)}</span>
+                <span class="tag ${getStatusClass(item.status)}">${escapeHtml(item.status)}</span>
+              </div>
+              ${item.description ? `<div class="entry-note">${escapeHtml(item.description)}</div>` : ""}
+            </div>
+            <div class="entry-actions">
+              <button type="button" class="btn btn-edit" onclick='startEdit(${JSON.stringify(item)})'>Edit</button>
+              <button type="button" class="btn btn-delete" onclick="deleteItem(${item.id})">Delete</button>
+            </div>
+          </div>
+        `).join("");
+      } catch {
+        list.innerHTML = `<div class="empty">Unable to load items.</div>`;
+      }
+    }
+
+    function startEdit(item) {
+      editingId = item.id;
+      document.getElementById("itemTitle").value = item.title || "";
+      document.getElementById("itemStatus").value = item.status || "Active";
+      document.getElementById("itemDesc").value = item.description || "";
+      document.getElementById("saveItemBtn").textContent = "Update";
+      document.getElementById("cancelEditBtn").classList.remove("hidden");
+      setFeedback("itemMsg", `Editing "${item.title}"...`, "");
+      document.getElementById("itemTitle").focus();
+    }
+
+    function cancelEdit() {
+      editingId = null;
+      document.getElementById("itemTitle").value = "";
+      document.getElementById("itemStatus").value = "Active";
+      document.getElementById("itemDesc").value = "";
+      document.getElementById("saveItemBtn").textContent = "Add";
+      document.getElementById("cancelEditBtn").classList.add("hidden");
+    }
+
+    async function saveItem() {
+      const title = document.getElementById("itemTitle").value.trim();
+      const status = document.getElementById("itemStatus").value;
+      const description = document.getElementById("itemDesc").value.trim();
+
+      if (!title) {
+        setFeedback("itemMsg", "Please enter an item title.", "err");
+        return;
+      }
+
+      const isEditing = Boolean(editingId);
+      const url = isEditing ? `/api/items/${editingId}` : "/api/items";
+      const method = isEditing ? "PUT" : "POST";
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ title, status, description })
+        });
+        const data = await res.json();
+        if (data.ok) {
+          setFeedback("itemMsg", isEditing ? "Updated in Railway MySQL." : "Saved to Railway MySQL.", "ok");
+          cancelEdit();
+          await loadItems();
+        } else {
+          setFeedback("itemMsg", data.message || "Failed to save item.", "err");
+        }
+      } catch (err) {
+        setFeedback("itemMsg", err.message || "Network error.", "err");
+      }
+    }
+
+    async function deleteItem(id) {
+      const res = await fetch(`/api/items/${id}`, { method: "DELETE" });
+      const data = await res.json();
+      if (data.ok) {
+        if (editingId === id) cancelEdit();
+        setFeedback("itemMsg", "Deleted from Railway MySQL.", "ok");
+        await loadItems();
+      } else {
+        setFeedback("itemMsg", data.message || "Failed to delete item.", "err");
+      }
+    }
+
+    function resetFilters() {
+      document.getElementById("searchQuery").value = "";
+      document.getElementById("filterStatus").value = "All";
+      document.getElementById("sortBy").value = "newest";
+      loadItems();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, s => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[s]));
+    }
+
+    checkHealth();
+  </script>
+</body>
+</html>
